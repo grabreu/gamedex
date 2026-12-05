@@ -3,15 +3,15 @@ name: infra
 on:
   pull_request:
     paths:
-      - "infra/envs/**"
-      - "!**/*.md"
+      - "infra/**"
+      - "!infra/**/*.md"
       - ".github/workflows/infra.yml"
   push:
     branches:
       - main
     paths:
-      - "infra/envs/**"
-      - "!**/*.md"
+      - "infra/**"
+      - "!infra/**/*.md"
       - ".github/workflows/infra.yml"
 
 permissions:
