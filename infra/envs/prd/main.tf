@@ -1,0 +1,43 @@
+resource "azurerm_resource_group" "app" {
+  name     = "rg-${var.workload}-${local.suffix}"
+  location = var.location
+
+  tags = local.tags
+}
+
+resource "azurerm_container_app" "api" {
+  name                         = "ca-${var.workload}-api-${local.suffix}"
+  resource_group_name          = azurerm_resource_group.app.name
+  container_app_environment_id = data.azurerm_container_app_environment.cloud.id
+
+  revision_mode         = "Single"
+  workload_profile_name = "Consumption"
+
+  ingress {
+    external_enabled = true
+    target_port      = 8080
+
+    traffic_weight {
+      latest_revision = true
+      percentage      = 100
+    }
+  }
+
+  template {
+    min_replicas = 0
+    max_replicas = 1
+
+    container {
+      name   = "api"
+      image  = "ghcr.io/grabreu/gamedex-api:b15bf815bb0fbb3aabf3442033f1f11ed95b0af6"
+      cpu    = 0.25
+      memory = "0.5Gi"
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [template[0].container[0].image]
+  }
+
+  tags = local.tags
+}

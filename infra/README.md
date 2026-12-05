@@ -1,0 +1,32 @@
+# infra
+
+Azure resources for gamedex. It runs on the shared environment from [cloud](https://github.com/grabreu/cloud).
+
+Run the commands from the repository root.
+
+## Resources
+
+| Resource       | Name                     |
+| -------------- | ------------------------ |
+| Resource group | `rg-gamedex-prd-brs`     |
+| Container App  | `ca-gamedex-api-prd-brs` |
+
+## Usage
+
+State is in the HCP Terraform workspace `gamedex-prd` (execution mode **Local**); CI only runs fmt and validate. Needs `terraform login`.
+
+```powershell
+az login
+$env:ARM_SUBSCRIPTION_ID = az account show --query id --output tsv
+terraform -chdir=infra/envs/prd init
+terraform -chdir=infra/envs/prd plan
+terraform -chdir=infra/envs/prd apply
+```
+
+## Checks
+
+```bash
+terraform fmt -check -recursive infra
+terraform -chdir=infra/envs/prd init -backend=false
+terraform -chdir=infra/envs/prd validate
+```
