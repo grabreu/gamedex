@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Gamedex.Api/Gamedex.Api.csproj" Id="3e0a57b6-1207-4a20-b207-af831da384a9" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Gamedex.Api.Tests/Gamedex.Api.Tests.csproj" Id="bf91629a-782f-4eae-b81f-70d919970b25" />
+  </Folder>
+</Solution>
