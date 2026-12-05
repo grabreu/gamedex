@@ -6,10 +6,11 @@ Run the commands from the repository root.
 
 ## Resources
 
-| Resource       | Name                     |
-| -------------- | ------------------------ |
-| Resource group | `rg-gamedex-prd-brs`     |
-| Container App  | `ca-gamedex-api-prd-brs` |
+| Resource        | Name                     |
+| --------------- | ------------------------ |
+| Resource group  | `rg-gamedex-prd-brs`     |
+| Container App   | `ca-gamedex-api-prd-brs` |
+| Deploy identity | `id-gamedex-cd-prd-brs`  |
 
 ## Usage
 
