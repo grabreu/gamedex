@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Scalar.AspNetCore;
 using Serilog;
+using Serilog.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,7 +20,13 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-app.UseSerilogRequestLogging();
+app.UseSerilogRequestLogging(options =>
+    options.GetLevel = (context, _, exception) => context switch
+    {
+        _ when exception is not null || context.Response.StatusCode >= 500 => LogEventLevel.Error,
+        _ when context.Request.Path.StartsWithSegments("/health") => LogEventLevel.Verbose,
+        _ => LogEventLevel.Information
+    });
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
