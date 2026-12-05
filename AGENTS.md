@@ -9,6 +9,7 @@ Semantic search over a game catalog with .NET, Azure Cosmos DB and Azure OpenAI 
 
 | Path       | What             |
 | ---------- | ---------------- |
+| `apps/api` | .NET API         |
 | `docs/adr` | Decision records |
 
 ## Ground rules
