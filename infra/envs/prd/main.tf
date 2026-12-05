@@ -41,3 +41,28 @@ resource "azurerm_container_app" "api" {
 
   tags = local.tags
 }
+
+resource "azurerm_user_assigned_identity" "cd" {
+  name                = "id-${var.workload}-cd-${local.suffix}"
+  resource_group_name = azurerm_resource_group.app.name
+  location            = azurerm_resource_group.app.location
+
+  tags = local.tags
+}
+
+resource "azurerm_federated_identity_credential" "cd" {
+  name                      = "github-prd"
+  user_assigned_identity_id = azurerm_user_assigned_identity.cd.id
+
+  issuer   = "https://token.actions.githubusercontent.com"
+  audience = ["api://AzureADTokenExchange"]
+  subject  = "repo:grabreu@314079170/gamedex@1484750267:environment:prd"
+}
+
+resource "azurerm_role_assignment" "cd_app" {
+  principal_id   = azurerm_user_assigned_identity.cd.principal_id
+  principal_type = "ServicePrincipal"
+
+  role_definition_name = "Container Apps Contributor"
+  scope                = azurerm_container_app.api.id
+}
