@@ -32,6 +32,23 @@ resource "azurerm_container_app" "api" {
       image  = "ghcr.io/grabreu/gamedex-api:b15bf815bb0fbb3aabf3442033f1f11ed95b0af6"
       cpu    = 0.25
       memory = "0.5Gi"
+
+      env {
+        name  = "ASPNETCORE_FORWARDEDHEADERS_ENABLED"
+        value = "true"
+      }
+
+      liveness_probe {
+        transport = "HTTP"
+        port      = 8080
+        path      = "/health/live"
+      }
+
+      readiness_probe {
+        transport = "HTTP"
+        port      = 8080
+        path      = "/health/ready"
+      }
     }
   }
 
