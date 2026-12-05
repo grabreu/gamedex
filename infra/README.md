@@ -24,6 +24,8 @@ terraform -chdir=infra/envs/prd plan
 terraform -chdir=infra/envs/prd apply
 ```
 
+The deploy job uses the `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` secrets of the `prd` environment.
+
 ## Checks
 
 ```bash

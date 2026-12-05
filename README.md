@@ -8,6 +8,14 @@ Semantic search over a game catalog with .NET, Azure Cosmos DB and Azure OpenAI 
 
 ## Architecture
 
+```mermaid
+flowchart LR
+  client((Client)) --> api[API<br/>.NET<br/>Azure Container Apps]
+  ci[GitHub Actions] -->|image| ghcr[(GHCR)]
+  ghcr --> api
+  ci -->|OIDC| api
+```
+
 | Component | Stack     | Path                   |
 | --------- | --------- | ---------------------- |
 | API       | .NET      | [`apps/api`](apps/api) |
