@@ -6,6 +6,8 @@
 
 Semantic search over a game catalog with .NET, Azure Cosmos DB and Azure OpenAI embeddings.
 
+API: <https://api.gamedex.grabreu.dev>
+
 ## Architecture
 
 ```mermaid

@@ -1,5 +1,5 @@
 output "api_url" {
-  value = "https://${azurerm_container_app.api.ingress[0].fqdn}"
+  value = "https://${local.api_hostname}"
 }
 
 output "cd_client_id" {

@@ -10,7 +10,7 @@ Semantic search over a game catalog with .NET, Azure Cosmos DB and Azure OpenAI 
 | Path       | What             | Stack                                  |
 | ---------- | ---------------- | -------------------------------------- |
 | `apps/api` | Backend API      | .NET, deployed to Azure Container Apps |
-| `infra`    | Infrastructure   | Terraform (Azure), per environment     |
+| `infra`    | Infrastructure   | Terraform, per environment             |
 | `docs/adr` | Decision records | Markdown                               |
 
 Shared Azure resources live in [grabreu/cloud](https://github.com/grabreu/cloud) and are only **read** here via `data` sources.
