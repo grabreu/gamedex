@@ -59,6 +59,45 @@ resource "azurerm_container_app" "api" {
   tags = local.tags
 }
 
+resource "cloudflare_dns_record" "api" {
+  zone_id = data.cloudflare_zone.main.zone_id
+  name    = local.api_hostname
+  type    = "CNAME"
+  content = azurerm_container_app.api.ingress[0].fqdn
+  ttl     = 1
+  proxied = false
+}
+
+resource "cloudflare_dns_record" "api_verification" {
+  zone_id = data.cloudflare_zone.main.zone_id
+  name    = "asuid.${local.api_hostname}"
+  type    = "TXT"
+  content = "\"${azurerm_container_app.api.custom_domain_verification_id}\""
+  ttl     = 1
+}
+
+resource "azurerm_container_app_custom_domain" "api" {
+  name             = local.api_hostname
+  container_app_id = azurerm_container_app.api.id
+
+  depends_on = [cloudflare_dns_record.api, cloudflare_dns_record.api_verification]
+
+  lifecycle {
+    ignore_changes = [certificate_binding_type, container_app_environment_certificate_id]
+  }
+}
+
+resource "azurerm_container_app_environment_managed_certificate" "api" {
+  name                         = "cert-${var.workload}-api-${local.suffix}"
+  container_app_environment_id = data.azurerm_container_app_environment.cloud.id
+  subject_name                 = local.api_hostname
+  domain_control_validation    = "CNAME"
+
+  tags = local.tags
+
+  depends_on = [azurerm_container_app_custom_domain.api]
+}
+
 resource "azurerm_user_assigned_identity" "cd" {
   name                = "id-${var.workload}-cd-${local.suffix}"
   resource_group_name = azurerm_resource_group.app.name
