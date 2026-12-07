@@ -7,3 +7,4 @@ Accepted ADRs are not edited; supersede them with a new one.
 | --- | --- | --- |
 | [0001](0001-single-api-key.md) | Authenticate with a single API key | accepted |
 | [0002](0002-embedding-model-and-dimensions.md) | Use text-embedding-3-small with 1536 dimensions | accepted |
+| [0003](0003-public-search.md) | Make the search public | accepted |

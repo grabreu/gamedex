@@ -6,15 +6,15 @@ Run the commands from the repository root.
 
 ## Resources
 
-| Resource            | Name                                                   |
-| ------------------- | ------------------------------------------------------ |
-| Resource group      | `rg-gamedex-prd-brs`                                   |
-| Cosmos DB database  | `gamedex`, container `games` (in the shared account)   |
-| API identity        | `id-gamedex-api-prd-brs`                               |
-| Container App       | `ca-gamedex-api-prd-brs`                               |
-| Deploy identity     | `id-gamedex-cd-prd-brs`                                |
-| Managed certificate | `cert-gamedex-api-prd-brs` (in the shared environment) |
-| DNS records         | `api.gamedex` and `asuid.api.gamedex` on `grabreu.dev` |
+| Resource            | Name                                                                     |
+| ------------------- | ------------------------------------------------------------------------ |
+| Resource group      | `rg-gamedex-prd-brs`                                                     |
+| Cosmos DB database  | `gamedex`, container `games` with a vector index (in the shared account) |
+| API identity        | `id-gamedex-api-prd-brs`                                                 |
+| Container App       | `ca-gamedex-api-prd-brs`                                                 |
+| Deploy identity     | `id-gamedex-cd-prd-brs`                                                  |
+| Managed certificate | `cert-gamedex-api-prd-brs` (in the shared environment)                   |
+| DNS records         | `api.gamedex` and `asuid.api.gamedex` on `grabreu.dev`                   |
 
 ## Usage
 
