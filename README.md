@@ -4,7 +4,7 @@
 [![infra](https://github.com/grabreu/gamedex/actions/workflows/infra.yml/badge.svg?branch=main)](https://github.com/grabreu/gamedex/actions/workflows/infra.yml)
 [![License](https://img.shields.io/github/license/grabreu/gamedex)](LICENSE)
 
-Semantic search over a game catalog with .NET, Azure Cosmos DB and Azure OpenAI embeddings.
+Game catalog API with .NET and Azure Cosmos DB. Semantic search with Azure OpenAI embeddings is planned.
 
 API: <https://api.gamedex.grabreu.dev>
 
@@ -12,7 +12,9 @@ API: <https://api.gamedex.grabreu.dev>
 
 ```mermaid
 flowchart LR
-  client((Client)) --> api[API<br/>.NET<br/>Azure Container Apps]
+  client((Client)) -->|X-Api-Key| api[API<br/>.NET<br/>Azure Container Apps]
+  api -->|managed identity| cosmos[(Azure Cosmos DB)]
+  api -->|managed identity| kv[Key Vault]
   ci[GitHub Actions] -->|image| ghcr[(GHCR)]
   ghcr --> api
   ci -->|OIDC| api
