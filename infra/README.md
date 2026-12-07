@@ -9,6 +9,8 @@ Run the commands from the repository root.
 | Resource            | Name                                                   |
 | ------------------- | ------------------------------------------------------ |
 | Resource group      | `rg-gamedex-prd-brs`                                   |
+| Cosmos DB database  | `gamedex`, container `games` (in the shared account)   |
+| API identity        | `id-gamedex-api-prd-brs`                               |
 | Container App       | `ca-gamedex-api-prd-brs`                               |
 | Deploy identity     | `id-gamedex-cd-prd-brs`                                |
 | Managed certificate | `cert-gamedex-api-prd-brs` (in the shared environment) |
@@ -31,6 +33,12 @@ terraform -chdir=infra/envs/prd apply
 ## Manual steps
 
 Not managed by Terraform:
+
+- API key secret in the shared Key Vault, before the first apply:
+
+  ```powershell
+  az keyvault secret set --vault-name kv-grabreu-prd-brs --name gamedex-api-key --value ([guid]::NewGuid().ToString("N")) --output none
+  ```
 
 - Cloudflare API token with `DNS: Edit` and `Zone: Read` on `grabreu.dev`.
 - `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` secrets in the `prd` environment, used by the deploy job.

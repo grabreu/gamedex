@@ -1,4 +1,13 @@
+using System.Reflection;
+using System.Text.Json;
+using Azure.Identity;
+using FluentValidation;
+using Gamedex.Api.Data;
+using Gamedex.Api.Features;
+using Gamedex.Api.Infrastructure;
+using HealthChecks.CosmosDb;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Azure.Cosmos;
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Events;
@@ -14,9 +23,60 @@ builder.Host.UseSerilog((context, services, configuration) =>
 
 builder.Services.AddProblemDetails();
 
-builder.Services.AddHealthChecks();
+builder.Services.AddOptions<ApiKeyAuthenticationOptions>(ApiKeyAuthenticationDefaults.AuthenticationScheme)
+    .BindConfiguration(ApiKeyAuthenticationOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
-builder.Services.AddOpenApi();
+builder.Services.AddAuthentication(ApiKeyAuthenticationDefaults.AuthenticationScheme)
+    .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationDefaults.AuthenticationScheme, null);
+
+builder.Services.AddAuthorization();
+
+builder.Services.AddSingleton(_ =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("Cosmos");
+
+    return builder.Environment.IsDevelopment()
+        ? new CosmosClient(connectionString, new CosmosClientOptions
+        {
+            ConnectionMode = ConnectionMode.Gateway,
+            UseSystemTextJsonSerializerWithOptions = new(JsonSerializerDefaults.Web)
+        })
+        : new CosmosClient(connectionString, new DefaultAzureCredential(), new CosmosClientOptions
+        {
+            ConnectionMode = ConnectionMode.Direct,
+            UseSystemTextJsonSerializerWithOptions = new(JsonSerializerDefaults.Web)
+        });
+});
+
+builder.Services.AddSingleton<CosmosContainers>();
+
+builder.Services.AddHealthChecks()
+    .AddAzureCosmosDB(
+        optionsFactory: _ => new AzureCosmosDbHealthCheckOptions
+        {
+            DatabaseId = CosmosContainers.DatabaseName,
+            ContainerIds = [CosmosContainers.GamesContainerName]
+        },
+        tags: ["ready"]);
+
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer<ApiInfoDocumentTransformer>();
+    options.AddDocumentTransformer<ApiKeySecurityDocumentTransformer>();
+});
+
+builder.Services.AddMediator(options =>
+{
+    options.ServiceLifetime = ServiceLifetime.Scoped;
+    options.PipelineBehaviors =
+    [
+        typeof(ValidationBehavior<,>)
+    ];
+});
+
+builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
 var app = builder.Build();
 
@@ -30,6 +90,9 @@ app.UseSerilogRequestLogging(options =>
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
     Predicate = _ => false
@@ -39,6 +102,11 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("ready")
 });
+
+app.MapCreateGameEndpoint();
+app.MapGetGameEndpoint();
+app.MapUpdateGameEndpoint();
+app.MapDeleteGameEndpoint();
 
 app.MapOpenApi();
 app.MapScalarApiReference();

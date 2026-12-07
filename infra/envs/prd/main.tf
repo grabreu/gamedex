@@ -5,6 +5,51 @@ resource "azurerm_resource_group" "app" {
   tags = local.tags
 }
 
+resource "azurerm_cosmosdb_sql_database" "main" {
+  name                = var.workload
+  resource_group_name = data.azurerm_resource_group.cloud.name
+  account_name        = data.azurerm_cosmosdb_account.cloud.name
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "azurerm_cosmosdb_sql_container" "games" {
+  name                = "games"
+  resource_group_name = data.azurerm_resource_group.cloud.name
+  account_name        = data.azurerm_cosmosdb_account.cloud.name
+  database_name       = azurerm_cosmosdb_sql_database.main.name
+
+  partition_key_paths = ["/id"]
+  throughput          = 400
+}
+
+resource "azurerm_user_assigned_identity" "api" {
+  name                = "id-${var.workload}-api-${local.suffix}"
+  resource_group_name = azurerm_resource_group.app.name
+  location            = azurerm_resource_group.app.location
+
+  tags = local.tags
+}
+
+resource "azurerm_cosmosdb_sql_role_assignment" "api" {
+  resource_group_name = data.azurerm_resource_group.cloud.name
+  account_name        = data.azurerm_cosmosdb_account.cloud.name
+
+  principal_id       = azurerm_user_assigned_identity.api.principal_id
+  role_definition_id = "${data.azurerm_cosmosdb_account.cloud.id}/sqlRoleDefinitions/00000000-0000-0000-0000-000000000002" # Cosmos DB Built-in Data Contributor
+  scope              = "${data.azurerm_cosmosdb_account.cloud.id}/dbs/${azurerm_cosmosdb_sql_database.main.name}"
+}
+
+resource "azurerm_role_assignment" "api_key" {
+  principal_id   = azurerm_user_assigned_identity.api.principal_id
+  principal_type = "ServicePrincipal"
+
+  role_definition_name = "Key Vault Secrets User"
+  scope                = "${data.azurerm_key_vault.cloud.id}/secrets/${var.workload}-api-key"
+}
+
 resource "azurerm_container_app" "api" {
   name                         = "ca-${var.workload}-api-${local.suffix}"
   resource_group_name          = azurerm_resource_group.app.name
@@ -12,6 +57,17 @@ resource "azurerm_container_app" "api" {
 
   revision_mode         = "Single"
   workload_profile_name = "Consumption"
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.api.id]
+  }
+
+  secret {
+    name                = "api-key"
+    key_vault_secret_id = "${data.azurerm_key_vault.cloud.vault_uri}secrets/${var.workload}-api-key"
+    identity            = azurerm_user_assigned_identity.api.id
+  }
 
   ingress {
     external_enabled = true
@@ -38,6 +94,21 @@ resource "azurerm_container_app" "api" {
         value = "true"
       }
 
+      env {
+        name  = "ConnectionStrings__Cosmos"
+        value = data.azurerm_cosmosdb_account.cloud.endpoint
+      }
+
+      env {
+        name  = "AZURE_CLIENT_ID"
+        value = azurerm_user_assigned_identity.api.client_id
+      }
+
+      env {
+        name        = "Authentication__Schemes__ApiKey__Key"
+        secret_name = "api-key"
+      }
+
       liveness_probe {
         transport = "HTTP"
         port      = 8080
@@ -55,6 +126,8 @@ resource "azurerm_container_app" "api" {
   lifecycle {
     ignore_changes = [template[0].container[0].image]
   }
+
+  depends_on = [azurerm_role_assignment.api_key]
 
   tags = local.tags
 }
