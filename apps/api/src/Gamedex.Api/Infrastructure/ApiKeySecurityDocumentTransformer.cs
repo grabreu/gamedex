@@ -17,8 +17,6 @@ public class ApiKeySecurityDocumentTransformer : IOpenApiDocumentTransformer
             In = ParameterLocation.Header,
             Name = ApiKeyAuthenticationDefaults.HeaderName
         };
-        document.Security = [new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(scheme, document)] = [] }];
-
         return Task.CompletedTask;
     }
 }

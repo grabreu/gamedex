@@ -86,6 +86,7 @@ builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer<ApiInfoDocumentTransformer>();
     options.AddDocumentTransformer<ApiKeySecurityDocumentTransformer>();
+    options.AddOperationTransformer<ApiKeySecurityOperationTransformer>();
 });
 
 builder.Services.AddMediator(options =>
