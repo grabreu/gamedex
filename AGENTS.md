@@ -7,18 +7,20 @@ Humans: see [README.md](README.md).
 
 Semantic search over a game catalog with .NET, Azure Cosmos DB and Azure OpenAI embeddings.
 
-| Path       | What             | Stack                                  |
-| ---------- | ---------------- | -------------------------------------- |
-| `apps/api` | Backend API      | .NET, deployed to Azure Container Apps |
-| `infra`    | Infrastructure   | Terraform, per environment             |
-| `docs/adr` | Decision records | Markdown                               |
+| Path                | What                   | Stack                                  |
+| ------------------- | ---------------------- | -------------------------------------- |
+| `apps/api`          | Backend API            | .NET, deployed to Azure Container Apps |
+| `infra`             | Infrastructure         | Terraform, per environment             |
+| `docs/architecture` | Domain model and flows | Markdown                               |
+| `docs/adr`          | Decision records       | Markdown                               |
 
 Shared Azure resources live in [grabreu/cloud](https://github.com/grabreu/cloud) and are only **read** here via `data` sources.
 
 ## Before you start
 
 1. Read the README of the area you are changing.
-2. Check `docs/adr` for decisions related to your change.
+2. Read `docs/architecture/overview.md` for the domain model and request flow.
+3. Check `docs/adr` for decisions related to your change.
 
 ## Ground rules
 

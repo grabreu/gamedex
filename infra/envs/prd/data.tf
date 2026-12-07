@@ -17,6 +17,11 @@ data "azurerm_key_vault" "cloud" {
   resource_group_name = data.azurerm_resource_group.cloud.name
 }
 
+data "azurerm_cognitive_account" "cloud" {
+  name                = "oai-grabreu-${local.suffix}"
+  resource_group_name = data.azurerm_resource_group.cloud.name
+}
+
 data "cloudflare_zone" "main" {
   filter = {
     name = "grabreu.dev"

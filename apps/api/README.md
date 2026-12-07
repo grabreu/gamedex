@@ -1,14 +1,18 @@
 # api
 
-Requires the .NET 11 SDK and Docker. Run the commands from `apps/api`.
+Requires the .NET 11 SDK, Docker and the Azure CLI. Run the commands from `apps/api`.
 
 ## Run
 
 The API needs the Cosmos DB emulator with the database `gamedex` and the container `games`, partition key `/id` (Data Explorer: <http://localhost:1234>).
 
+Embeddings come from the Azure OpenAI account in [cloud](https://github.com/grabreu/cloud), using your `az login` identity with the `Cognitive Services OpenAI User` role. There is no local emulator.
+
 ```bash
+az login
 docker run --detach --publish 8081:8081 --publish 1234:1234 mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-latest
 dotnet user-secrets set "ConnectionStrings:Cosmos" "AccountEndpoint=http://localhost:8081/;AccountKey=<emulator-key>" --project src/Gamedex.Api
+dotnet user-secrets set "ConnectionStrings:OpenAI" "https://oai-grabreu-prd-brs.openai.azure.com/openai/v1/" --project src/Gamedex.Api
 dotnet user-secrets set "Authentication:Schemes:ApiKey:Key" "<api-key>" --project src/Gamedex.Api
 dotnet run --project src/Gamedex.Api
 ```

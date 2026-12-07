@@ -3,6 +3,7 @@ using Desfecho;
 using FluentValidation;
 using Gamedex.Api.Data;
 using Gamedex.Api.Data.Entities;
+using Gamedex.Api.Services;
 using Mediator;
 using Microsoft.Azure.Cosmos;
 
@@ -27,26 +28,30 @@ public class UpdateGameValidator : AbstractValidator<UpdateGameCommand>
     }
 }
 
-public class UpdateGameHandler(CosmosContainers containers) : ICommandHandler<UpdateGameCommand, Result<GameDto>>
+public class UpdateGameHandler(CosmosContainers containers, IEmbeddingService embeddingService) : ICommandHandler<UpdateGameCommand, Result<GameDto>>
 {
     public async ValueTask<Result<GameDto>> Handle(UpdateGameCommand command, CancellationToken cancellationToken)
     {
-        var game = new Game
-        {
-            Id = command.GameId,
-            Title = command.Title,
-            Description = command.Description
-        };
-
-        var id = game.Id.ToString();
+        var id = command.GameId.ToString();
+        var partitionKey = new PartitionKey(id);
 
         try
         {
-            await containers.Games.ReplaceItemAsync(
-                game,
+            var response = await containers.Games.ReadItemAsync<Game>(
                 id,
-                new PartitionKey(id),
+                partitionKey,
                 cancellationToken: cancellationToken);
+
+            var game = response.Resource;
+
+            if (game.Title != command.Title || game.Description != command.Description)
+            {
+                game.Title = command.Title;
+                game.Description = command.Description;
+                game.Embedding = await embeddingService.GetEmbeddingAsync(game, cancellationToken);
+
+                await containers.Games.ReplaceItemAsync(game, id, partitionKey, cancellationToken: cancellationToken);
+            }
 
             return new GameDto(
                 game.Id,
