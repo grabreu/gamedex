@@ -15,14 +15,36 @@ resource "azurerm_cosmosdb_sql_database" "main" {
   }
 }
 
-resource "azurerm_cosmosdb_sql_container" "games" {
-  name                = "games"
-  resource_group_name = data.azurerm_resource_group.cloud.name
-  account_name        = data.azurerm_cosmosdb_account.cloud.name
-  database_name       = azurerm_cosmosdb_sql_database.main.name
+resource "azapi_resource" "games_container" {
+  type      = "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-07-15"
+  name      = "games"
+  parent_id = azurerm_cosmosdb_sql_database.main.id
 
-  partition_key_paths = ["/id"]
-  throughput          = 400
+  body = {
+    properties = {
+      resource = {
+        id           = "games"
+        partitionKey = { paths = ["/id"], kind = "Hash" }
+
+        vectorEmbeddingPolicy = {
+          vectorEmbeddings = [{
+            path             = "/embedding"
+            dataType         = "float32"
+            dimensions       = 1536
+            distanceFunction = "cosine"
+          }]
+        }
+
+        indexingPolicy = {
+          includedPaths = [{ path = "/*" }]
+          excludedPaths = [{ path = "/embedding/*" }, { path = "/\"_etag\"/?" }]
+          vectorIndexes = [{ path = "/embedding", type = "quantizedFlat" }]
+        }
+      }
+
+      options = { throughput = 400 }
+    }
+  }
 }
 
 resource "azurerm_user_assigned_identity" "api" {

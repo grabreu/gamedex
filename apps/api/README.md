@@ -17,7 +17,7 @@ dotnet user-secrets set "Authentication:Schemes:ApiKey:Key" "<api-key>" --projec
 dotnet run --project src/Gamedex.Api
 ```
 
-API reference: <http://localhost:5263>. The game endpoints require the `X-Api-Key` header.
+API reference: <http://localhost:5263>. The game endpoints require the `X-Api-Key` header, except `GET /games/search`.
 
 ## Checks
 

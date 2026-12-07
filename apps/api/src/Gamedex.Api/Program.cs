@@ -9,6 +9,7 @@ using Gamedex.Api.Infrastructure;
 using Gamedex.Api.Services;
 using HealthChecks.CosmosDb;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Azure.Cosmos;
 using Microsoft.Extensions.AI;
 using OpenAI;
@@ -36,6 +37,16 @@ builder.Services.AddAuthentication(ApiKeyAuthenticationDefaults.AuthenticationSc
     .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationDefaults.AuthenticationScheme, null);
 
 builder.Services.AddAuthorization();
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter(SearchGamesEndpoint.RateLimitPolicy, limiter =>
+    {
+        limiter.PermitLimit = 30;
+        limiter.Window = TimeSpan.FromMinutes(1);
+    });
+});
 
 builder.Services.AddSingleton(_ =>
 {
@@ -102,6 +113,7 @@ app.UseStatusCodePages();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
@@ -117,6 +129,7 @@ app.MapCreateGameEndpoint();
 app.MapGetGameEndpoint();
 app.MapUpdateGameEndpoint();
 app.MapDeleteGameEndpoint();
+app.MapSearchGamesEndpoint();
 
 app.MapOpenApi();
 app.MapScalarApiReference();
