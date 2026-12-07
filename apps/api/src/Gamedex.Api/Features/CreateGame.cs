@@ -2,6 +2,7 @@ using Desfecho;
 using FluentValidation;
 using Gamedex.Api.Data;
 using Gamedex.Api.Data.Entities;
+using Gamedex.Api.Services;
 using Mediator;
 using Microsoft.Azure.Cosmos;
 
@@ -25,7 +26,7 @@ public class CreateGameValidator : AbstractValidator<CreateGameCommand>
     }
 }
 
-public class CreateGameHandler(CosmosContainers containers) : ICommandHandler<CreateGameCommand, Result<GameDto>>
+public class CreateGameHandler(CosmosContainers containers, IEmbeddingService embeddingService) : ICommandHandler<CreateGameCommand, Result<GameDto>>
 {
     public async ValueTask<Result<GameDto>> Handle(CreateGameCommand command, CancellationToken cancellationToken)
     {
@@ -35,6 +36,8 @@ public class CreateGameHandler(CosmosContainers containers) : ICommandHandler<Cr
             Title = command.Title,
             Description = command.Description
         };
+
+        game.Embedding = await embeddingService.GetEmbeddingAsync(game, cancellationToken);
 
         await containers.Games.CreateItemAsync(
             game,

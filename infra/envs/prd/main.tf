@@ -50,6 +50,14 @@ resource "azurerm_role_assignment" "api_key" {
   scope                = "${data.azurerm_key_vault.cloud.id}/secrets/${var.workload}-api-key"
 }
 
+resource "azurerm_role_assignment" "api_openai" {
+  principal_id   = azurerm_user_assigned_identity.api.principal_id
+  principal_type = "ServicePrincipal"
+
+  role_definition_name = "Cognitive Services OpenAI User"
+  scope                = data.azurerm_cognitive_account.cloud.id
+}
+
 resource "azurerm_container_app" "api" {
   name                         = "ca-${var.workload}-api-${local.suffix}"
   resource_group_name          = azurerm_resource_group.app.name
@@ -97,6 +105,11 @@ resource "azurerm_container_app" "api" {
       env {
         name  = "ConnectionStrings__Cosmos"
         value = data.azurerm_cosmosdb_account.cloud.endpoint
+      }
+
+      env {
+        name  = "ConnectionStrings__OpenAI"
+        value = "${data.azurerm_cognitive_account.cloud.endpoint}openai/v1/"
       }
 
       env {

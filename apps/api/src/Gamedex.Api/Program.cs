@@ -1,3 +1,4 @@
+using System.ClientModel.Primitives;
 using System.Reflection;
 using System.Text.Json;
 using Azure.Identity;
@@ -5,9 +6,12 @@ using FluentValidation;
 using Gamedex.Api.Data;
 using Gamedex.Api.Features;
 using Gamedex.Api.Infrastructure;
+using Gamedex.Api.Services;
 using HealthChecks.CosmosDb;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Azure.Cosmos;
+using Microsoft.Extensions.AI;
+using OpenAI;
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Events;
@@ -38,16 +42,8 @@ builder.Services.AddSingleton(_ =>
     var connectionString = builder.Configuration.GetConnectionString("Cosmos");
 
     return builder.Environment.IsDevelopment()
-        ? new CosmosClient(connectionString, new CosmosClientOptions
-        {
-            ConnectionMode = ConnectionMode.Gateway,
-            UseSystemTextJsonSerializerWithOptions = new(JsonSerializerDefaults.Web)
-        })
-        : new CosmosClient(connectionString, new DefaultAzureCredential(), new CosmosClientOptions
-        {
-            ConnectionMode = ConnectionMode.Direct,
-            UseSystemTextJsonSerializerWithOptions = new(JsonSerializerDefaults.Web)
-        });
+        ? new CosmosClient(connectionString, new CosmosClientOptions { ConnectionMode = ConnectionMode.Gateway, UseSystemTextJsonSerializerWithOptions = new(JsonSerializerDefaults.Web) })
+        : new CosmosClient(connectionString, new DefaultAzureCredential(), new CosmosClientOptions { ConnectionMode = ConnectionMode.Direct, UseSystemTextJsonSerializerWithOptions = new(JsonSerializerDefaults.Web) });
 });
 
 builder.Services.AddSingleton<CosmosContainers>();
@@ -60,6 +56,20 @@ builder.Services.AddHealthChecks()
             ContainerIds = [CosmosContainers.GamesContainerName]
         },
         tags: ["ready"]);
+
+#pragma warning disable OPENAI001
+builder.Services.AddSingleton(_ =>
+{
+    var options = new OpenAIClientOptions { Endpoint = new Uri(builder.Configuration.GetConnectionString("OpenAI")!) };
+    var tokenPolicy = new BearerTokenPolicy(new DefaultAzureCredential(), "https://ai.azure.com/.default");
+
+    return new OpenAIClient(tokenPolicy, options)
+        .GetEmbeddingClient("text-embedding-3-small")
+        .AsIEmbeddingGenerator();
+});
+#pragma warning restore OPENAI001
+
+builder.Services.AddSingleton<IEmbeddingService, EmbeddingService>();
 
 builder.Services.AddOpenApi(options =>
 {
