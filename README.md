@@ -8,6 +8,8 @@ Game catalog API with semantic search: find games by meaning ("dark action RPG")
 
 API: <https://api.gamedex.grabreu.dev>
 
+Docs: [`adr`](docs/adr), [`architecture`](docs/architecture), [`runbooks`](docs/runbooks).
+
 The search is public:
 
 ```text
@@ -31,8 +33,6 @@ flowchart LR
 | --------- | --------- | ---------------------- |
 | API       | .NET      | [`apps/api`](apps/api) |
 | Infra     | Terraform | [`infra`](infra)       |
-
-Domain model and request flow are in [`docs/architecture/overview.md`](docs/architecture/overview.md). Decisions are recorded in [`docs/adr`](docs/adr).
 
 ## License
 
