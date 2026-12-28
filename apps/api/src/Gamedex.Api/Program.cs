@@ -7,7 +7,6 @@ using Gamedex.Api.Data;
 using Gamedex.Api.Features;
 using Gamedex.Api.Infrastructure;
 using Gamedex.Api.Services;
-using HealthChecks.CosmosDb;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Azure.Cosmos;
@@ -59,14 +58,7 @@ builder.Services.AddSingleton(_ =>
 
 builder.Services.AddSingleton<CosmosContainers>();
 
-builder.Services.AddHealthChecks()
-    .AddAzureCosmosDB(
-        optionsFactory: _ => new AzureCosmosDbHealthCheckOptions
-        {
-            DatabaseId = CosmosContainers.DatabaseName,
-            ContainerIds = [CosmosContainers.GamesContainerName]
-        },
-        tags: ["ready"]);
+builder.Services.AddHealthChecks();
 
 #pragma warning disable OPENAI001
 builder.Services.AddSingleton(_ =>
